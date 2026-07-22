@@ -19,7 +19,8 @@ import cadquery as cq
 T  = 13.0    # uniform material thickness (≈ 0.5")
 W  = 64.0    # part width, Y axis        (≈ 2.5")
 fd = 51.0    # flange depth, X axis      (≈ 2")
-wh = 63.0    # clear height between flanges, Z axis (≈ 2.5")
+wh = 37.0    # clear height between flanges, Z axis (≈ 1.46")
+              # total height = 2T + wh = 63 mm ≈ 2.5"  (confirmed from tape photo)
 hr = 9.525 / 2  # 3/8" hole radius
 
 def box_at(x0, y0, z0, dx, dy, dz):
@@ -50,7 +51,15 @@ bot_hole = cyl_at((2*T-fd)/2,  W/2, 0,             hr, T)
 
 bracket = bracket.cut(top_hole).cut(bot_hole)
 
-# ── Export ──────────────────────────────────────────────────────────────────
+# ── Slot in web face (visible in height photo) ──────────────────────────────
+# Longitudinal slot through the web arm face.
+# Estimated: ~30 mm long, ~6 mm wide, centred in the web height, through full W depth
+slot_len = 30.0   # along Z
+slot_w   =  6.0   # along X
+slot_cyl = (cq.Workplane("XY")
+            .box(slot_w, W + 1, slot_len)
+            .translate((T/2, W/2, T + (wh - slot_len)/2 + slot_len/2)))
+bracket = bracket.cut(slot_cyl)
 out = "z_bracket.step"
 cq.exporters.export(bracket, out)
 print(f"Exported: {out}")
